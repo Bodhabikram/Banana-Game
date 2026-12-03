@@ -426,8 +426,9 @@ Individual services can be started with `npm run start:broker`,
 `npm run start:auth`, `npm run start:game`, `npm run start:score`, and
 `npm run start:gateway`, for example while debugging one service.
 
-There is one shared configuration file at the project root: copy
-`.env.example` to `.env` and set `JWT_SECRET` and `INTERNAL_API_KEY`.
+The project includes a single `.env` at the root containing all required
+configuration values ( `JWT_SECRET`, `INTERNAL_API_KEY`, etc.). No separate
+`.env.example` files are maintained per service.
 
 ## 15. Verification
 

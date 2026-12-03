@@ -17,16 +17,13 @@ Service-based puzzle game for the CIS046-3 Software For Enterprise assignment.
 │   └── test/             node:test regression suite
 ├── frontend/             browser UI served by the gateway
 ├── docs/architecture.md  design, contracts, review notes, theme evidence
-├── .env                  local secrets (gitignored)
-├── .env.example          shared configuration template
-└── package.json          root scripts and dependencies
+├── .env                    local secrets (gitignored)
+└── package.json            root scripts and dependencies
 ```
 
 ## Run
 
 ```powershell
-copy .env.example .env
-# edit JWT_SECRET and INTERNAL_API_KEY
 npm install
 npm start
 ```
