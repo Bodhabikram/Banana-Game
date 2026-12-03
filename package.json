@@ -4,7 +4,7 @@
   "description": "Service-based Banana Quest: gateway, auth, game, score and MQTT event broker",
   "main": "scripts/dev.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test",
     "start": "node scripts/dev.js",
     "dev": "node scripts/dev.js",
     "start:broker": "node services/event-broker/src/server.js",
