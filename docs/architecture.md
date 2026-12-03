@@ -340,7 +340,8 @@ Auth Service -> Browser: clear cookie
 - JWT contains `sub`, `id` (temporary migration compatibility), `username`, `jti`, `iss`, `aud`, `exp`.
 - Sessions are stored server-side and can be revoked individually or all at once.
 - Cookies are `HttpOnly`, `SameSite=Strict`, and `Secure` in production.
-- State-changing routes require same-origin requests and CSRF protection.
+- State-changing routes at the gateway require an `Origin` or `Referer` header
+  that matches the gateway host; cross-origin requests receive `403`.
 - Auth endpoints are rate limited by IP and identifier.
 - Gateway validates identity before forwarding protected requests.
 - Internal service endpoints require an internal API key or private network access.
@@ -354,8 +355,13 @@ Auth Service -> Browser: clear cookie
 - Logs are structured and include service name, request ID, route, status, duration.
 - Internal HTTP calls use timeouts.
 - Banana API calls use timeout, retry with backoff, and a circuit breaker.
-- Event consumers are idempotent; failed events are logged with their `eventId`.
-- Dead-letter queue after a retry limit is not implemented yet.
+- Event consumers are idempotent; duplicate `eventId` values are ignored.
+- Failed events are retried with backoff, then stored in the `failed_events`
+  dead-letter table with the topic, payload, attempt count, and last error.
+- `GET /health` on the Score Service reports the dead-letter count under
+  `eventConsumer.failedEvents`.
+- `GET /health` on the Game Service reports the Banana API circuit state under
+  `bananaApi`.
 
 ## 11. Version control strategy
 
@@ -364,15 +370,15 @@ Auth Service -> Browser: clear cookie
   `feature/auth-service`, `feature/gateway`, `feature/game-service`.
 - Commits are small and describe one change.
 - Service contracts are versioned and reviewed before implementation.
-- Releases are tagged, for example `v2.0-auth-service`.
-- Pull-request-style review notes are kept in `docs/reviews/` when a real PR is
-  not available.
+- Releases are tagged, for example `v1.0` and `v2.0-service-architecture`.
+- Pull-request-style review notes are kept in section 16 of this file when a
+  real PR is not available.
 
 ## 12. Key design decisions
 
 | Decision | Choice | Alternative considered |
 | --- | --- | --- |
-| Granularity | 3 coarse services + gateway | Single monolith; many microservices |
+| Granularity | 3 domain services + gateway + event broker | Single monolith; many microservices |
 | Sync communication | HTTP/JSON | gRPC, GraphQL |
 | Async communication | Event broker | In-process event emitter, HTTP callbacks |
 | Identity | JWT + server-side sessions | Stateless JWT only, server sessions only |
@@ -384,8 +390,9 @@ These trade-offs must be critically discussed in the video.
 
 ## 13. Migration plan (strangler pattern)
 
-Steps 1-5 below are complete. Remaining work is hardening: tests, retries,
-dead-letter handling, and deployment scripts.
+Steps 1-7 below are complete. Automated tests, retries, dead-letter handling,
+and same-origin checks were added during hardening. Remaining work is
+containerisation and deployment automation.
 
 1. Freeze contracts and scaffold the Auth Service.
 2. Implement and test the Auth Service independently.
@@ -425,6 +432,11 @@ See `services/auth-service/.env.example`, `services/game-service/.env.example`,
 
 ## 15. Verification
 
+Automated regression tests run with `npm test` (`node --test`). They cover game
+scoring rules, Banana response validation and circuit status, same-origin
+enforcement, score idempotency and dead-letter persistence, and JWT session
+issue/revoke behaviour.
+
 The service stack passed an end-to-end smoke test through the gateway:
 
 - register and login through the gateway;
@@ -451,11 +463,27 @@ how it was resolved.
 | JWT claims | Legacy score middleware needed an `id` claim | Removed with the monolith; JWT uses `sub`, `jti`, `iss`, and `aud` |
 | Event delivery | At-least-once MQTT can deliver events twice | `eventId` is a unique key in `processed_events` |
 | Local startup | Services needed the same secrets | `scripts/dev.js` injects one `INTERNAL_API_KEY`; configs fall back to root `.env` |
+| Browser auth | A cookie could be attached to a cross-site form POST | Gateway rejects unsafe methods unless `Origin`/`Referer` matches the host; cookies are `SameSite=Strict` |
+| Poison events | Infinite retries could block the consumer | Three attempts with backoff, then persistence in `failed_events` and exposure in `/health` |
+| Test evidence | Rules, idempotency, and security had no automated proof | `npm test` runs 18 `node:test` cases covering those paths |
 
 ## 17. AI assistance
 
 Generative AI was used to help write parts of the code, as permitted by the
 assignment brief. Assisted files include `gateway/src/services/proxy.js`,
+`gateway/src/middleware/requireSameOrigin.js`,
 `services/game-service/src/services/eventPublisher.js`,
-`services/score-service/src/services/eventConsumer.js`, and `scripts/dev.js`.
-All assisted code was reviewed and tested locally before being committed.
+`services/game-service/src/services/bananaService.js`,
+`services/score-service/src/services/eventConsumer.js`,
+`services/score-service/src/models/scoreModel.js`, `scripts/dev.js`, and the
+`test/` suite. All assisted code was reviewed and tested locally before being
+committed.
+
+## 18. Theme evidence map
+
+| Theme | Evidence in this repository | Critical discussion point |
+| --- | --- | --- |
+| Version control | `feature/service-architecture` branch, small commits, fast-forward merge, `v1.0` and `v2.0-service-architecture` tags, review notes in section 16 | Small commits and review notes keep a service split reviewable; without them a large extraction hides ownership mistakes |
+| Event-driven programming | MQTT QoS 1 events, `processed_events` idempotency, retry with backoff, `failed_events` dead-letter table, health counters | Async decouples game play from score projection, but at-least-once delivery requires idempotency and poison-message handling |
+| Interoperability | HTTP/JSON service contracts, MQTT topic contract, Banana API adapter with validation, timeout, retry, circuit breaker and health status | A third-party service can fail or return bad data, so the adapter isolates the rest of the system behind validation and a circuit breaker |
+| Virtual identity | bcrypt hashes, JWT with server-side session records, `HttpOnly`/`SameSite=Strict` cookies, same-origin checks, rate limiting, internal API key, session revocation | Stateless JWT alone cannot revoke sessions; server-side session state plus short-lived tokens balances scalability and control |
