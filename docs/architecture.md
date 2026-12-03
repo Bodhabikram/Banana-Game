@@ -418,17 +418,16 @@ Start the broker, all services, and the gateway from the project root:
 npm start
 ```
 
-The launcher (`scripts/dev.js`) starts processes in dependency order, waits for
-each health check, prefixes their logs, and shuts them all down together. Open
-`http://localhost:3000`.
+The launcher (`backend/scripts/dev.js`) starts processes in dependency order,
+waits for each health check, prefixes their logs, and shuts them all down
+together. Open `http://localhost:3000`.
 
 Individual services can be started with `npm run start:broker`,
 `npm run start:auth`, `npm run start:game`, `npm run start:score`, and
 `npm run start:gateway`, for example while debugging one service.
 
-See `services/auth-service/.env.example`, `services/game-service/.env.example`,
-`services/score-service/.env.example`, `services/event-broker/.env.example`, and
-`gateway/.env.example` for the full per-service configuration lists.
+There is one shared configuration file at the project root: copy
+`.env.example` to `.env` and set `JWT_SECRET` and `INTERNAL_API_KEY`.
 
 ## 15. Verification
 
@@ -462,7 +461,7 @@ how it was resolved.
 | Gateway auth | Verification looked duplicated in every service | Gateway checks first; services still verify because they can be called directly |
 | JWT claims | Legacy score middleware needed an `id` claim | Removed with the monolith; JWT uses `sub`, `jti`, `iss`, and `aud` |
 | Event delivery | At-least-once MQTT can deliver events twice | `eventId` is a unique key in `processed_events` |
-| Local startup | Services needed the same secrets | `scripts/dev.js` injects one `INTERNAL_API_KEY`; configs fall back to root `.env` |
+| Local startup | Services needed the same secrets | `backend/scripts/dev.js` injects one `INTERNAL_API_KEY`; configs fall back to root `.env` |
 | Browser auth | A cookie could be attached to a cross-site form POST | Gateway rejects unsafe methods unless `Origin`/`Referer` matches the host; cookies are `SameSite=Strict` |
 | Poison events | Infinite retries could block the consumer | Three attempts with backoff, then persistence in `failed_events` and exposure in `/health` |
 | Test evidence | Rules, idempotency, and security had no automated proof | `npm test` runs 18 `node:test` cases covering those paths |
@@ -470,14 +469,14 @@ how it was resolved.
 ## 17. AI assistance
 
 Generative AI was used to help write parts of the code, as permitted by the
-assignment brief. Assisted files include `gateway/src/services/proxy.js`,
-`gateway/src/middleware/requireSameOrigin.js`,
-`services/game-service/src/services/eventPublisher.js`,
-`services/game-service/src/services/bananaService.js`,
-`services/score-service/src/services/eventConsumer.js`,
-`services/score-service/src/models/scoreModel.js`, `scripts/dev.js`, and the
-`test/` suite. All assisted code was reviewed and tested locally before being
-committed.
+assignment brief. Assisted files include `backend/gateway/src/services/proxy.js`,
+`backend/gateway/src/middleware/requireSameOrigin.js`,
+`backend/services/game-service/src/services/eventPublisher.js`,
+`backend/services/game-service/src/services/bananaService.js`,
+`backend/services/score-service/src/services/eventConsumer.js`,
+`backend/services/score-service/src/models/scoreModel.js`,
+`backend/scripts/dev.js`, and the `backend/test/` suite. All assisted code was
+reviewed and tested locally before being committed.
 
 ## 18. Theme evidence map
 

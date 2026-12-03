@@ -1,15 +1,17 @@
 const path = require('path');
 const dotenv = require('dotenv');
 
-dotenv.config({ path: path.join(__dirname, '..', '.env'), quiet: true });
-dotenv.config({ path: path.join(__dirname, '..', '..', '.env'), quiet: true });
+dotenv.config({
+  path: path.join(__dirname, '..', '..', '..', '.env'),
+  quiet: true,
+});
 
 function trimTrailingSlash(value) {
   return String(value).replace(/\/+$/, '');
 }
 
 function resolvePublicDir(value) {
-  const fallback = path.join(__dirname, '..', '..', 'public');
+  const fallback = path.join(__dirname, '..', '..', '..', 'frontend');
   if (!value) return fallback;
   return path.isAbsolute(value) ? value : path.resolve(__dirname, '..', value);
 }

@@ -1,8 +1,10 @@
 const path = require('path');
 const dotenv = require('dotenv');
 
-dotenv.config({ path: path.join(__dirname, '..', '.env'), quiet: true });
-dotenv.config({ path: path.join(__dirname, '..', '..', '..', '.env'), quiet: true });
+dotenv.config({
+  path: path.join(__dirname, '..', '..', '..', '..', '.env'),
+  quiet: true,
+});
 
 function resolveDbPath(value) {
   const fallback = path.join(__dirname, '..', 'data', 'auth.db');

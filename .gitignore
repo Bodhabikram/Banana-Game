@@ -3,5 +3,5 @@ node_modules/
 *.db
 *.db-wal
 *.db-shm
-services/*/data/
+backend/services/*/data/
 .DS_Store

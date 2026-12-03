@@ -3,7 +3,7 @@ const path = require('path');
 const crypto = require('crypto');
 const dotenv = require('dotenv');
 
-const rootDir = path.join(__dirname, '..');
+const rootDir = path.join(__dirname, '..', '..');
 
 dotenv.config({ path: path.join(rootDir, '.env'), quiet: true });
 
@@ -34,38 +34,38 @@ const sharedEnv = {
 const definitions = [
   {
     name: 'broker',
-    entry: 'services/event-broker/src/server.js',
+    entry: 'backend/services/event-broker/src/server.js',
     port: 4004,
     healthPath: '/health',
     env: { MQTT_PORT: '1883', BROKER_HTTP_PORT: '4004' },
   },
   {
     name: 'auth',
-    entry: 'services/auth-service/src/server.js',
+    entry: 'backend/services/auth-service/src/server.js',
     port: 4001,
     healthPath: '/health',
     env: { PORT: '4001' },
   },
   {
     name: 'game',
-    entry: 'services/game-service/src/server.js',
+    entry: 'backend/services/game-service/src/server.js',
     port: 4002,
     healthPath: '/health',
     env: { PORT: '4002' },
   },
   {
     name: 'score',
-    entry: 'services/score-service/src/server.js',
+    entry: 'backend/services/score-service/src/server.js',
     port: 4003,
     healthPath: '/health',
     env: { PORT: '4003' },
   },
   {
     name: 'gateway',
-    entry: 'gateway/src/server.js',
+    entry: 'backend/gateway/src/server.js',
     port: 3000,
     healthPath: '/api/health',
-    env: { PORT: '3000', PUBLIC_DIR: path.join(rootDir, 'public') },
+    env: { PORT: '3000', PUBLIC_DIR: path.join(rootDir, 'frontend') },
   },
 ];
 
