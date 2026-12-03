@@ -17,7 +17,11 @@ function log(message, extra = {}) {
   );
 }
 
-function handleMessage(topic, payload) {
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function handleMessage(topic, payload) {
   const startedAt = Date.now();
   let event;
 
@@ -28,24 +32,42 @@ function handleMessage(topic, payload) {
     return;
   }
 
-  try {
-    const result = scoreModel.applyEvent(event);
+  if (!event || typeof event.eventId !== 'string' || !event.eventId) {
+    log('Invalid event envelope', { topic, error: 'eventId is required' });
+    return;
+  }
 
-    log('Event processed', {
-      topic,
-      eventId: event.eventId,
-      eventType: event.eventType,
-      userId: event.userId,
-      duplicate: result.duplicate,
-      durationMs: Date.now() - startedAt,
-    });
-  } catch (err) {
-    log('Event processing failed', {
-      topic,
-      eventId: event.eventId,
-      eventType: event.eventType,
-      error: err.message,
-    });
+  for (let attempt = 1; attempt <= config.eventMaxAttempts; attempt += 1) {
+    try {
+      const result = scoreModel.applyEvent(event);
+
+      log('Event processed', {
+        topic,
+        eventId: event.eventId,
+        eventType: event.eventType,
+        userId: event.userId,
+        duplicate: result.duplicate,
+        attempt,
+        durationMs: Date.now() - startedAt,
+      });
+      return;
+    } catch (err) {
+      if (attempt < config.eventMaxAttempts) {
+        await delay(config.eventRetryDelayMs * attempt);
+        continue;
+      }
+
+      scoreModel.recordFailedEvent(event, topic, attempt, err);
+
+      log('Event moved to dead letter', {
+        topic,
+        eventId: event.eventId,
+        eventType: event.eventType,
+        attempts: attempt,
+        error: err.message,
+        durationMs: Date.now() - startedAt,
+      });
+    }
   }
 }
 
@@ -87,7 +109,9 @@ function start() {
   });
 
   client.on('message', (topic, payload) => {
-    handleMessage(topic, payload);
+    handleMessage(topic, payload).catch((err) => {
+      log('Unhandled event consumer error', { topic, error: err.message });
+    });
   });
 }
 
@@ -97,6 +121,7 @@ function getStatus() {
     subscribed,
     topic: config.eventsTopic,
     lastError,
+    failedEvents: scoreModel.getFailedCount(),
   };
 }
 

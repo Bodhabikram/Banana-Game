@@ -26,6 +26,8 @@ const config = {
   mqttUrl: process.env.MQTT_URL || 'mqtt://localhost:1883',
   mqttClientId: process.env.MQTT_CLIENT_ID || `score-service-${process.pid}`,
   eventsTopic: process.env.EVENTS_TOPIC || 'banana/events/#',
+  eventMaxAttempts: Number(process.env.EVENT_MAX_ATTEMPTS) || 3,
+  eventRetryDelayMs: Number(process.env.EVENT_RETRY_DELAY_MS) || 250,
 };
 
 if (!config.internalApiKey) {

@@ -22,6 +22,17 @@ db.exec(`
     ON processed_events(user_id);
 `);
 
+db.exec(`
+  CREATE TABLE IF NOT EXISTS failed_events (
+    event_id TEXT PRIMARY KEY,
+    topic TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    attempts INTEGER NOT NULL,
+    last_error TEXT NOT NULL,
+    failed_at INTEGER NOT NULL
+  );
+`);
+
 function nowSeconds() {
   return Math.floor(Date.now() / 1000);
 }
@@ -153,9 +164,35 @@ function applyEvent(event) {
   return apply();
 }
 
+function recordFailedEvent(event, topic, attempts, error) {
+  db.prepare(`
+    INSERT INTO failed_events (
+      event_id, topic, payload, attempts, last_error, failed_at
+    )
+    VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT(event_id) DO UPDATE SET
+      attempts = excluded.attempts,
+      last_error = excluded.last_error,
+      failed_at = excluded.failed_at
+  `).run(
+    event.eventId,
+    topic,
+    JSON.stringify(event),
+    attempts,
+    error.message,
+    nowSeconds()
+  );
+}
+
+function getFailedCount() {
+  return db.prepare('SELECT COUNT(*) AS count FROM failed_events').get().count;
+}
+
 module.exports = {
   applyEvent,
   getSummary,
   getLeaderboard,
   isEventProcessed,
+  recordFailedEvent,
+  getFailedCount,
 };
