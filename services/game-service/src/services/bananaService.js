@@ -113,4 +113,12 @@ async function fetchPuzzle() {
   throw error;
 }
 
-module.exports = { fetchPuzzle };
+function getCircuitStatus() {
+  return {
+    failures: consecutiveFailures,
+    open: Date.now() < circuitOpenUntil,
+    retryAfterMs: Math.max(0, circuitOpenUntil - Date.now()),
+  };
+}
+
+module.exports = { fetchPuzzle, validatePuzzle, getCircuitStatus };

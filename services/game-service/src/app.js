@@ -5,6 +5,7 @@ const helmet = require('helmet');
 const config = require('./config');
 const gameRoutes = require('./routes/gameRoutes');
 const eventPublisher = require('./services/eventPublisher');
+const { getCircuitStatus } = require('./services/bananaService');
 
 const app = express();
 
@@ -45,6 +46,7 @@ app.get('/health', (req, res) => {
       connected: eventPublisher.isConnected(),
       broker: config.mqttUrl,
     },
+    bananaApi: getCircuitStatus(),
   });
 });
 
