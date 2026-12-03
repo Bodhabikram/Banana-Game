@@ -5,6 +5,7 @@ const helmet = require('helmet');
 const config = require('./config');
 const createProxy = require('./services/proxy');
 const requireAuth = require('./middleware/requireAuth');
+const requireSameOrigin = require('./middleware/requireSameOrigin');
 
 const app = express();
 
@@ -43,6 +44,7 @@ app.use((req, res, next) => {
 });
 
 app.use(cookieParser());
+app.use(requireSameOrigin);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', service: config.serviceName });
