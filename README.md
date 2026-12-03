@@ -25,7 +25,7 @@ Service-based puzzle game for the CIS046-3 Software For Enterprise assignment.
 
 ```powershell
 npm install
-npm start
+npm run dev
 ```
 
 Open `http://localhost:3000`.
