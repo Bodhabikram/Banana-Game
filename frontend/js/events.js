@@ -10,10 +10,17 @@ function initGameEvents({
   onOpenMenu,
   onMainMenu,
 }) {
+  const guessInput = document.getElementById('guess-input');
+
+  // EVENT: keep the answer field to one digit
+  guessInput.addEventListener('input', () => {
+    guessInput.value = guessInput.value.replace(/\D/g, '').slice(0, 1);
+  });
+
   // EVENT: the user submits a guess
   document.getElementById('guess-form').addEventListener('submit', (event) => {
     event.preventDefault();
-    onGuess(document.getElementById('guess-input').value);
+    onGuess(guessInput.value);
   });
 
   // EVENT: the user asks for a hint

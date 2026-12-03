@@ -110,9 +110,9 @@
       </div>
 
       <form id="guess-form" class="guess-form">
-        <label for="guess-input">Your answer</label>
+        <label for="guess-input">Your answer (single digit 0-9)</label>
         <div class="answer-row">
-          <input type="number" id="guess-input" required step="1" inputmode="numeric" placeholder="Type the number...">
+          <input type="text" id="guess-input" required inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="off" placeholder="0-9">
           <button type="submit" id="guess-btn" class="primary-btn">Submit guess</button>
         </div>
         <div class="actions">
@@ -143,7 +143,7 @@
           <li><span class="tip-bullet">3</span> Chain correct answers to grow your streak bonus.</li>
           <li><span class="tip-bullet">4</span> A wrong answer costs one of your three lives. Lose all three and it is game over.</li>
           <li><span class="tip-bullet">5</span> A hint costs 3 points, so use it wisely.</li>
-          <li><span class="tip-bullet">6</span> Every login starts your score at zero, but your personal best is saved.</li>
+          <li><span class="tip-bullet">6</span> New Game starts your score at zero, but your personal best is saved.</li>
         </ul>
       </section>
     </aside>
@@ -161,9 +161,27 @@
           <rect x="31" y="4" width="11" height="16" rx="5" fill="#8a5a00"/>
           <path d="M38 9c8-8 19-8 25-3-7 1-14 4-18 10Z" fill="#43c463" stroke="#2e9e4d" stroke-width="2" stroke-linejoin="round"/>
         </svg>
-        <span class="eyebrow">Banana Quest</span>
-        <h2 id="menu-title">Ready to play?</h2>
-        <p id="menu-subtitle" class="subtitle">Solve puzzles, keep your streak, and protect your three lives.</p>
+        <span class="eyebrow">Player dashboard</span>
+        <h2 id="menu-title">Welcome back, <span id="dash-username">player</span></h2>
+        <p id="menu-subtitle" class="subtitle">Resume your run or start a fresh challenge.</p>
+        <div class="dashboard-stats">
+          <div>
+            <span>Current score</span>
+            <strong id="dash-score">0</strong>
+          </div>
+          <div>
+            <span>Personal best</span>
+            <strong id="dash-best">0</strong>
+          </div>
+          <div>
+            <span>Streak</span>
+            <strong id="dash-streak">0</strong>
+          </div>
+          <div>
+            <span>Lives</span>
+            <strong id="dash-lives">3</strong>
+          </div>
+        </div>
         <div class="menu-actions">
           <button type="button" id="resume-btn" class="primary-btn" hidden>Resume Game</button>
           <button type="button" id="new-game-btn" class="secondary-btn">New Game</button>

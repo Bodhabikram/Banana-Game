@@ -153,8 +153,8 @@ router.get('/hint', (req, res) => {
 router.post('/guess', async (req, res) => {
   const guess = Number(req.body.guess);
 
-  if (!Number.isInteger(guess)) {
-    return res.status(400).json({ error: 'Guess must be a whole number' });
+  if (!Number.isInteger(guess) || guess < 0 || guess > 9) {
+    return res.status(400).json({ error: 'Guess must be a single digit (0-9)' });
   }
 
   const session = gameModel.getSession(req.user.id);

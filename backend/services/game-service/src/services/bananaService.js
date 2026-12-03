@@ -36,7 +36,7 @@ function validatePuzzle(data) {
 
   const solution = Number(data.solution);
 
-  if (!Number.isInteger(solution) || solution < 0) {
+  if (!Number.isInteger(solution) || solution < 0 || solution > 9) {
     throw new Error('Banana API returned an invalid solution');
   }
 

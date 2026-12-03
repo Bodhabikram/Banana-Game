@@ -73,14 +73,7 @@ async function loadScores() {
 async function refreshGameState() {
   const state = await api.getGameState();
   applyState(state);
-
-  if (state.status === 'active') {
-    ui.showStartMenu({ canResume: true });
-  } else if (state.status === 'over') {
-    ui.showGameOver(state.score, state.best);
-  } else {
-    ui.showStartMenu({ canResume: false });
-  }
+  ui.showStartMenu({ canResume: state.status === 'active' });
 }
 
 async function startNewGame() {
@@ -143,12 +136,14 @@ async function resumeGame() {
 async function handleGuess(rawValue) {
   if (isBusy) return;
 
-  const guess = Number(rawValue);
+  const value = String(rawValue).trim();
 
-  if (!rawValue.trim() || !Number.isInteger(guess)) {
-    ui.message('Enter a whole number.', true);
+  if (!/^\d$/.test(value)) {
+    ui.message('Enter a single digit (0-9).', true);
     return;
   }
+
+  const guess = Number(value);
 
   isBusy = true;
   ui.setBusy(true);

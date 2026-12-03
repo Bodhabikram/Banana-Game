@@ -14,6 +14,9 @@ const ui = {
 
     const avatar = document.getElementById('avatar');
     if (avatar) avatar.textContent = name.charAt(0).toUpperCase();
+
+    const dashboardUser = document.getElementById('dash-username');
+    if (dashboardUser) dashboardUser.textContent = name;
   },
 
   total(value) {
@@ -71,12 +74,33 @@ const ui = {
     newButton.classList.toggle('primary-btn', !canResume);
     newButton.classList.toggle('secondary-btn', canResume);
 
-    document.getElementById('menu-title').textContent = canResume
-      ? 'Run in progress'
-      : 'Ready to play?';
     document.getElementById('menu-subtitle').textContent = canResume
-      ? 'Resume your run, or start fresh and reset the current score.'
+      ? 'You have a run in progress. Resume it, or start fresh and reset the current score.'
       : 'Solve puzzles, keep your streak, and protect your three lives.';
+
+    this.syncDashboard();
+  },
+
+  syncDashboard() {
+    const values = {
+      'dash-score': 'total',
+      'dash-best': 'best',
+      'dash-streak': 'streak',
+      'dash-lives': 'lives',
+    };
+
+    Object.entries(values).forEach(([dashboardId, sourceId]) => {
+      const dashboardElement = document.getElementById(dashboardId);
+      const sourceElement = document.getElementById(sourceId);
+      if (dashboardElement && sourceElement) {
+        dashboardElement.textContent = sourceElement.textContent;
+      }
+    });
+
+    const dashboardUser = document.getElementById('dash-username');
+    if (dashboardUser && this.currentUser) {
+      dashboardUser.textContent = this.currentUser;
+    }
   },
 
   showGameOver(score, best) {

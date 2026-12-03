@@ -13,6 +13,7 @@ test('missing or invalid puzzle data is rejected', () => {
   assert.throws(() => validatePuzzle(null), /no puzzle image/);
   assert.throws(() => validatePuzzle({ question: '', solution: 7 }), /no puzzle image/);
   assert.throws(() => validatePuzzle({ question: 'https://example.com/b.png', solution: -1 }), /invalid solution/);
+  assert.throws(() => validatePuzzle({ question: 'https://example.com/b.png', solution: 10 }), /invalid solution/);
   assert.throws(() => validatePuzzle({ question: 'not-a-url', solution: 3 }), /invalid image URL/);
   assert.throws(() => validatePuzzle({ question: 'ftp://example.com/b.png', solution: 3 }), /unsupported image URL/);
 });

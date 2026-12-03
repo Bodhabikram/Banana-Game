@@ -1142,6 +1142,37 @@ input:focus-visible {
   font-size: 16px;
 }
 
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 20px 0 0;
+}
+
+.dashboard-stats > div {
+  padding: 12px 10px;
+  border-radius: 16px;
+  background: #fff4c9;
+  border: 1px solid rgba(224, 168, 0, 0.25);
+}
+
+.dashboard-stats span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.dashboard-stats strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 24px;
+  color: #7a5400;
+}
+
 .final-stats {
   display: flex;
   gap: 14px;
