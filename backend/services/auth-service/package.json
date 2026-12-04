@@ -2,7 +2,7 @@
   "name": "@banana/auth-service",
   "version": "0.1.0",
   "private": true,
-  "description": "Authentication and session service for Banana Quest",
+  "description": "Authentication and session service for Banana Drop",
   "main": "src/server.js",
   "type": "commonjs",
   "scripts": {

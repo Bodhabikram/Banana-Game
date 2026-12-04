@@ -2,7 +2,7 @@
   "name": "@banana/game-service",
   "version": "0.1.0",
   "private": true,
-  "description": "Game sessions, puzzles, and scoring rules for Banana Quest",
+  "description": "Game sessions, puzzles, and scoring rules for Banana Drop",
   "main": "src/server.js",
   "type": "commonjs",
   "scripts": {

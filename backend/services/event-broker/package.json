@@ -2,7 +2,7 @@
   "name": "@banana/event-broker",
   "version": "0.1.0",
   "private": true,
-  "description": "MQTT event broker for Banana Quest",
+  "description": "MQTT event broker for Banana Drop",
   "main": "src/server.js",
   "type": "commonjs",
   "scripts": {

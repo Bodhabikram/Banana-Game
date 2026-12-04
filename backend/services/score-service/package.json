@@ -2,7 +2,7 @@
   "name": "@banana/score-service",
   "version": "0.1.0",
   "private": true,
-  "description": "Event-driven score and leaderboard service for Banana Quest",
+  "description": "Event-driven score and leaderboard service for Banana Drop",
   "main": "src/server.js",
   "type": "commonjs",
   "scripts": {

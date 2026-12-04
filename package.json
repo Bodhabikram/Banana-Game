@@ -1,7 +1,7 @@
 {
   "name": "banana-quest",
   "version": "1.0.0",
-  "description": "Service-based Banana Quest: gateway, auth, game, score and MQTT event broker",
+  "description": "Service-based Banana Drop: gateway, auth, game, score and MQTT event broker",
   "main": "backend/scripts/dev.js",
   "scripts": {
     "test": "node --test \"backend/test/*.test.js\"",

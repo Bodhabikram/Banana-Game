@@ -124,7 +124,7 @@ async function waitForHealth(definition) {
 }
 
 async function main() {
-  console.log('Starting Banana Quest service stack');
+  console.log('Starting Banana Drop service stack');
   console.log('MQTT broker :1883 (health :4004)');
   console.log('Auth service:4001');
   console.log('Game service:4002');

@@ -1,4 +1,4 @@
-# Banana Quest
+# Banana Drop
 
 Service-based puzzle game for the CIS046-3 Software For Enterprise assignment.
 

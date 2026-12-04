@@ -1,4 +1,4 @@
-# Banana Quest - Service-Based Architecture
+# Banana Drop - Service-Based Architecture
 
 This document freezes the service boundaries and contracts before code is moved.
 The existing application remains a modular monolith until each service is extracted
@@ -6,7 +6,7 @@ and verified behind the gateway.
 
 ## 1. Architecture style
 
-Banana Quest will use a **coarse-grained service-based architecture**, not
+Banana Drop will use a **coarse-grained service-based architecture**, not
 fine-grained microservices.
 
 - Four deployable units: API Gateway, Auth Service, Game Service, Score Service.
